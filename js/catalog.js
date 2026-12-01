@@ -1,0 +1,48 @@
+/* =====================================================================
+   catalog.js — the list of mocks and practice sets shown on the site.
+   To add a practice set: write data/practice-<id>-data.js and add a line to PRACTICE.
+   To add a mock: write data/mockN-data.js and add a line to MOCKS.
+   ===================================================================== */
+/* The four content modules of the official CSCA Mathematics syllabus. */
+const DOMAINS = {
+  si: 'Sets & Inequalities',
+  fn: 'Functions',
+  ga: 'Geometry & Algebra',
+  ps: 'Probability & Statistics'
+};
+const DOMAIN_ORDER = ['si', 'fn', 'ga', 'ps'];
+
+const MOCKS = [
+  { id: 'mock1', n: 1, title: 'Mock Test 1', file: 'data/mock1-data.js' },
+  { id: 'mock2', n: 2, title: 'Mock Test 2', file: 'data/mock2-data.js' },
+  { id: 'mock3', n: 3, title: 'Mock Test 3', file: 'data/mock3-data.js' },
+  { id: 'mock4', n: 4, title: 'Mock Test 4', file: 'data/mock4-data.js' },
+  { id: 'mock5', n: 5, title: 'Mock Test 5', file: 'data/mock5-data.js' }
+];
+
+const PRACTICE = [
+  { id: 'sets',        title: 'Sets & Inequalities',            d: 'si', blurb: 'Sets, set operations, quadratic, rational and absolute-value inequalities' },
+  { id: 'functions',   title: 'Functions',                      d: 'fn', blurb: 'Domain, range, parity, monotonicity, exponents and logarithms' },
+  { id: 'trig',        title: 'Trigonometry',                   d: 'ga', blurb: 'Radians, identities, reduction formulas, graphs, sum and double-angle' },
+  { id: 'sequences',   title: 'Sequences & Derivatives',        d: 'fn', blurb: 'Arithmetic and geometric sequences, sums, derivatives, tangent lines' },
+  { id: 'limits',      title: 'Limits',                         d: 'fn', blurb: 'Limits of sequences and functions, continuity, two important limits' },
+  { id: 'complex',     title: 'Complex Numbers',                d: 'ga', blurb: 'Arithmetic, conjugate, modulus, geometric meaning' },
+  { id: 'vectors',     title: 'Vectors',                        d: 'ga', blurb: 'Plane and space vectors, dot product, parallel and perpendicular' },
+  { id: 'lines',       title: 'Lines',                          d: 'ga', blurb: 'Slope, inclination, equations of lines, distance, parallel and perpendicular' },
+  { id: 'conics',      title: 'Conic Sections',                 d: 'ga', blurb: 'Circles, ellipses, hyperbolas, parabolas' },
+  { id: 'planes',      title: 'Planes & Lines in Space',        d: 'ga', blurb: 'Equations of planes and lines in space, angles and distances' },
+  { id: 'solid',       title: 'Solid Geometry',                 d: 'ga', blurb: 'Prisms, pyramids, cylinders, cones, spheres; surface area and volume' },
+  { id: 'probability', title: 'Probability',                    d: 'ps', blurb: 'Counting, classical probability, independence, conditional probability' },
+  { id: 'random',      title: 'Random Variables',               d: 'ps', blurb: 'Distributions, expectation, variance, binomial and normal' },
+  { id: 'statistics',  title: 'Statistics',                     d: 'ps', blurb: 'Sampling, mean, median, mode, variance, frequency histograms' }
+];
+PRACTICE.forEach(p => { p.file = 'data/practice-' + p.id + '-data.js'; p.testId = 'hw-' + p.id; });
+
+/* Load a data file (classic script that defines a global) and resolve when done. */
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('Could not load ' + src));
+    document.head.appendChild(s);
+  });
+}
