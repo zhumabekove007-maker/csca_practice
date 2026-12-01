@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSCA Mathematics · Practice set</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="css/csca.css">
+</head>
+<body>
+<header class="site-head"><div class="in">
+  <a class="brandmark" href="index.html"><span class="seal">数</span><span>CSCA Mathematics<small>Practice platform</small></span></a>
+  <span class="sp"></span><span data-userbar></span>
+</div></header>
+<div class="stripe"></div>
+
+<div class="wrap narrow">
+  <div class="crumbs"><a href="index.html">← All tests</a></div>
+  <span class="kicker" id="kicker">Practice set · 20 questions</span>
+  <h1 style="font-size:30px;" id="set-title">Practice set</h1>
+  <p class="lead" id="set-blurb"></p>
+
+  <div class="card" id="intro-card" style="margin-top:18px;">
+    <h3>How it works</h3>
+    <ul>
+      <li>Work out each problem on paper first. <b>No calculator</b>, the same as on the exam.</li>
+      <li>Choose an option and press <b>Check</b>. Your answer is locked and the full solution appears, so take your time.</li>
+      <li>Questions go from easier (<b>L1</b>) to exam level (<b>L2</b>) and harder (<b>L3</b>).</li>
+      <li><b>Progress saves</b> under your name. You can close the page and continue later.</li>
+      <li>When you finish, press <b>Submit the set</b> at the bottom. The result is saved and sent to your teacher.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="result-card" hidden>
+    <p class="muted" id="res-date" style="text-align:center; font-size:13px; margin:0 0 6px;"></p>
+    <div class="scorebox"><div class="score-big" id="res-score">—</div><div class="score-sub" id="res-sub"></div></div>
+    <div id="res-send" style="margin-top:12px;"></div>
+    <div id="res-topics"></div>
+    <div class="actions">
+      <button class="btn" id="btn-redo">Solve again</button>
+      <a class="btn ghost" href="index.html">All tests</a>
+    </div>
+  </div>
+
+  <div class="sticky">
+    <div class="prog-row"><span id="prog-left"></span><span id="prog-right"></span></div>
+    <div class="track"><i class="ok" id="tr-ok"></i><i class="no" id="tr-no"></i></div>
+    <div class="filters" id="filters" style="margin-bottom:0;">
+      <button data-f="all" class="on">All</button>
+      <button data-f="open">Not checked</button>
+      <button data-f="wrong">Mistakes</button>
+    </div>
+  </div>
+
+  <div id="qlist"></div>
+  <p class="muted" id="empty-note" hidden>Nothing here.</p>
+
+  <div class="actions" id="submit-row">
+    <button class="btn" id="btn-submit">Submit the set</button>
+    <button class="btn ghost" id="btn-reset">Start over</button>
+  </div>
+
+  <div class="card" id="history-card" style="margin-top:26px;" hidden><h3>Your attempts</h3><div id="history-body"></div></div>
+</div>
+
+<div class="modal" id="modal" hidden><div class="box" id="modal-box"><h3 id="modal-h"></h3><div id="modal-body"></div><div class="row" id="modal-row"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/csca-store.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/practice-engine.js"></script>
+<script>
+(function () {
+  const id = new URLSearchParams(location.search).get('set') || PRACTICE[0].id;
+  const P = PRACTICE.find(p => p.id === id) || PRACTICE[0];
+  loadScript(P.file).then(() => startPractice(P, PRACTICE_SET)).catch(e => {
+    document.querySelector('.wrap').innerHTML = '<h2>Could not load this set.</h2><p class="muted">' + e.message + '</p><p><a href="index.html">← Back</a></p>';
+  });
+})();
+</script>
+</body>
+</html>

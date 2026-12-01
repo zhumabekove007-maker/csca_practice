@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSCA Mathematics · Practice platform</title>
+<link rel="stylesheet" href="css/csca.css">
+</head>
+<body>
+<header class="site-head"><div class="in">
+  <a class="brandmark" href="index.html"><span class="seal">数</span><span>CSCA Mathematics<small>Practice platform</small></span></a>
+  <span class="sp"></span><span data-userbar></span>
+</div></header>
+<div class="stripe"></div>
+
+<div class="wrap">
+  <section class="hero">
+    <span class="kicker">China Scholastic Competency Assessment</span>
+    <h1>CSCA Mathematics preparation</h1>
+    <p class="lead">Full mock papers in exam conditions and a practice set for every topic we cover. Your progress is saved under your name, and every result goes to your teacher.</p>
+    <div class="facts"><span>48 questions</span><span>60 minutes</span><span>100 points</span><span>Single-answer multiple choice</span><span>No calculator</span></div>
+  </section>
+
+  <section class="group" style="--c:#C8102E">
+    <h2 class="group-h">Full mock tests</h2>
+    <div class="tiles" id="mock-tiles"></div>
+  </section>
+
+  <section class="group" id="practice-groups"></section>
+
+  <p class="disclaimer">This is an independent practice site for our students. It is not affiliated with or endorsed by the official CSCA organisers.<br>Format based on the CSCA Mathematics Examination Syllabus: 48 single-answer questions, 60 minutes, 100 points.</p>
+</div>
+
+<script src="js/csca-store.js"></script>
+<script src="js/catalog.js"></script>
+<script>
+  const DCOL = { si: '#1D4E89', fn: '#0E8A5F', ga: '#7A3FB8', ps: '#C98B00' };
+  document.getElementById('mock-tiles').innerHTML = MOCKS.map(m =>
+    '<a class="tile" href="mock.html?n=' + m.n + '"><b>' + m.title + '</b><span class="sub">Full paper · 48 questions · 60 min</span><span class="st" data-status="' + m.id + '"></span></a>').join('');
+
+  document.getElementById('practice-groups').innerHTML = DOMAIN_ORDER.map(d => {
+    const sets = PRACTICE.filter(p => p.d === d);
+    if (!sets.length) return '';
+    return '<div class="group" style="--c:' + DCOL[d] + '"><h2 class="group-h">Practice · ' + DOMAINS[d] + '</h2><div class="tiles">' +
+      sets.map(p => '<a class="tile" href="practice.html?set=' + p.id + '"><b>' + p.title + '</b><span class="sub">' + p.blurb + '</span><span class="st" data-status="' + p.testId + '"></span></a>').join('') +
+      '</div></div>';
+  }).join('');
+
+  CscaStore.requireLogin().then(() => {
+    document.querySelectorAll('[data-status]').forEach(el => {
+      const id = el.dataset.status;
+      let p = null, at = [];
+      try { p = CscaStore.getProgress(id); at = CscaStore.getAttempts(id); } catch (e) {}
+      el.className = 'st';
+      if (p) { el.textContent = '● In progress · continue'; el.classList.add('go'); }
+      else if (at.length) {
+        const a = at[at.length - 1];
+        el.textContent = '✓ Last: ' + (id.indexOf('mock') === 0 ? a.score + '/100' : a.correct + '/' + a.total) + ' · attempts: ' + at.length;
+        el.classList.add('done');
+      } else el.textContent = 'Not started';
+    });
+  });
+</script>
+</body>
+</html>

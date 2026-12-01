@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSCA Mathematics · Mock Test</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="css/csca.css">
+</head>
+<body>
+
+<!-- ============ INTRO ============ -->
+<div id="screen-intro" hidden>
+  <header class="site-head"><div class="in">
+    <a class="brandmark" href="index.html"><span class="seal">数</span><span>CSCA Mathematics<small>Practice platform</small></span></a>
+    <span class="sp"></span><span data-userbar></span>
+  </div></header>
+  <div class="stripe"></div>
+  <div class="wrap narrow">
+    <div class="crumbs"><a href="index.html">← All tests</a></div>
+    <span class="kicker">Full mock · <span class="nq">48</span> questions · 60 minutes</span>
+    <h1 style="font-size:30px;" id="intro-title">Mock Test</h1>
+    <p class="lead">A full CSCA Mathematics paper in exam conditions: <span class="nq">48</span> single-answer multiple-choice questions in 60 minutes, no calculator.</p>
+
+    <div class="card" style="margin-top:20px;">
+      <h3>Format</h3>
+      <table class="struct">
+        <tr><th>Section</th><th>Questions</th><th>Time</th><th>Score</th></tr>
+        <tr><td>Mathematics</td><td class="nq">48</td><td>60 min</td><td>100 points</td></tr>
+      </table>
+      <p class="muted" id="intro-mix" style="margin:12px 0 0; font-size:13.5px;"></p>
+    </div>
+
+    <div class="card">
+      <h3>Rules</h3>
+      <ul>
+        <li>Sit somewhere quiet for an hour. <b>No calculator, notes or phone</b>, otherwise the score will not mean much.</li>
+        <li>Each question has exactly one correct answer. There is no penalty for wrong answers, so never leave a question blank.</li>
+        <li><b>⚑ Flag</b> marks a question to come back to. The <b>A̶</b> button next to an option crosses it out.</li>
+        <li>The <b>answer sheet</b> on the right (the button at the top on a phone) shows every question. Click a number to jump to it.</li>
+        <li><b>Progress saves automatically.</b> You can close the page and come back: the timer only counts time the test is open on screen.</li>
+        <li>When time runs out, the test is submitted automatically. Answers and explanations appear after you submit.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Scoring</h3>
+      <p class="muted" style="margin:0;">Every question is worth the same: score = correct answers ÷ <span class="nq">48</span> × 100, rounded. Your result is sent to your teacher with the questions you missed and the time you spent on each one.</p>
+    </div>
+
+    <div class="card" id="history-card" hidden><h3>Your attempts</h3><div id="history-body"></div></div>
+
+    <div style="text-align:center; margin-top:22px;"><button class="btn big" id="btn-start">Start the test</button></div>
+  </div>
+</div>
+
+<!-- ============ TEST ============ -->
+<div id="screen-test" hidden>
+  <header class="x-head"><div class="in">
+    <div class="x-title"><span id="x-title">CSCA Mathematics</span><small id="x-sub">Mock Test</small></div>
+    <div class="x-timer"><div class="t" id="timer">60:00</div><button id="timer-toggle">Hide timer</button></div>
+    <div class="x-cand"><span>Candidate</span><b id="cand-name">—</b></div>
+    <button class="x-sheetbtn" id="sheet-open">☰ <span id="sheet-btn-count">0/48</span></button>
+  </div></header>
+  <div class="x-body">
+    <section class="x-q">
+      <div class="x-qbar">
+        <span class="x-qno" id="q-no">1</span><span class="x-qof" id="q-of">of 48</span>
+        <button class="x-flag" id="flagbtn"><svg viewBox="0 0 14 14"><path d="M2 1v12M2 1.5h9l-2 3 2 3H2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Flag</span></button>
+      </div>
+      <div class="x-stem" id="q-stem"></div>
+      <div class="x-opts" id="q-opts"></div>
+      <div class="x-nav">
+        <button class="btn ghost" id="btn-back">← Previous</button>
+        <button class="btn" id="btn-next">Next →</button>
+      </div>
+    </section>
+    <aside class="x-sheet" id="sheet">
+      <h3>Answer sheet</h3>
+      <div class="x-count" id="sheet-count"></div>
+      <div class="legend"><span><i></i>Not answered</span><span><i class="a"></i>Answered</span><span><i class="f"></i>Flagged</span></div>
+      <div class="grid" id="sheet-grid"></div>
+      <button class="btn danger" id="btn-submit">Submit test</button>
+      <button class="ss-link abort" id="btn-abort" type="button">Quit without saving</button>
+    </aside>
+  </div>
+  <div class="scrim" id="sheet-scrim" hidden></div>
+</div>
+
+<!-- ============ RESULTS ============ -->
+<div id="screen-results" hidden>
+  <header class="site-head"><div class="in">
+    <a class="brandmark" href="index.html"><span class="seal">数</span><span>CSCA Mathematics<small>Practice platform</small></span></a>
+    <span class="sp"></span><span data-userbar></span>
+  </div></header>
+  <div class="stripe"></div>
+  <div class="wrap narrow">
+    <span class="kicker" id="res-kicker">Result</span>
+    <p class="viewing-note" id="viewing-note"></p>
+    <div class="scorebox">
+      <div class="score-big"><span id="res-score">—</span><small> / 100</small></div>
+      <div class="score-sub" id="res-sub"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="res-correct">—</b><span>Correct</span></div>
+      <div class="stat"><b id="res-wrong">—</b><span>Wrong / blank</span></div>
+      <div class="stat"><b id="res-time">—</b><span>Time used</span></div>
+    </div>
+    <div id="res-send"></div>
+    <div class="card"><h3>By syllabus module</h3><div id="res-domains"></div></div>
+    <div class="card"><h3>Topics to review <span class="muted" style="font-size:13px; font-weight:500;">· missed / total in this paper</span></h3><div id="res-topics"></div></div>
+
+    <h2 style="font-size:22px; margin-top:26px;">Review the questions</h2>
+    <div class="filters" id="filters">
+      <button data-f="wrong" class="on">Wrong and blank</button>
+      <button data-f="all">All</button>
+      <button data-f="flag">Flagged</button>
+    </div>
+    <div id="review-list"></div>
+    <div class="actions">
+      <button class="btn" id="btn-again">Take it again</button>
+      <button class="btn ghost" id="btn-history">My attempts</button>
+      <a class="btn ghost" href="index.html">All tests</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden><div class="box" id="modal-box"><h3 id="modal-h"></h3><div id="modal-body"></div><div class="row" id="modal-row"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/csca-store.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/mock-engine.js"></script>
+<script>
+(function () {
+  const n = +(new URLSearchParams(location.search).get('n') || 1);
+  const M = MOCKS.find(m => m.n === n) || MOCKS[0];
+  loadScript(M.file).then(() => startMock(M, MOCK)).catch(e => {
+    document.body.innerHTML = '<div class="wrap"><h2>Could not load this test.</h2><p class="muted">' + e.message + '</p><p><a href="index.html">← Back</a></p></div>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSCA Mathematics · Teacher view</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="css/csca.css">
+<style>
+  .wrap.wide { max-width: 1120px; }
+  .tv-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+  .tv-tools select, .tv-tools input { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+  .tv-tools input { min-width: 200px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 8px 0 16px; flex-wrap: wrap; }
+  .tabs button { background: none; border: none; border-bottom: 3px solid transparent; padding: 10px 14px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .tabs button.on { color: var(--brand); border-bottom-color: var(--brand); }
+  table.tv { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  table.tv th { text-align: left; font-size: 11.5px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); padding: 10px; background: color-mix(in srgb, var(--brand) 5%, var(--card)); border-bottom: 1px solid var(--line); }
+  table.tv td { padding: 9px 10px; border-top: 1px solid var(--line); vertical-align: middle; }
+  table.tv tr.click { cursor: pointer; } table.tv tr.click:hover td { background: var(--sel-bg); }
+  .pc { display: inline-block; min-width: 46px; text-align: center; font-weight: 800; font-size: 12.5px; padding: 2px 6px; border-radius: 5px; color: #fff; }
+  .tg { font-size: 11px; font-weight: 800; letter-spacing: .4px; padding: 2px 7px; border-radius: 4px; }
+  .tg.mock { background: rgba(200,16,46,.1); color: var(--red); } .tg.hw { background: var(--brand-bg); color: var(--brand); }
+  .heat { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; }
+  .heat div { border-radius: 5px; color: #fff; font-size: 11px; font-weight: 700; text-align: center; padding: 6px 0 4px; line-height: 1.15; cursor: default; }
+  .heat div small { display: block; font-weight: 500; opacity: .9; font-size: 10px; }
+  .back { margin-bottom: 12px; }
+  .qrow td.ok { color: var(--good); font-weight: 800; } .qrow td.no { color: var(--bad); font-weight: 800; }
+  .qfull td { background: var(--bg); font-size: 14.5px; line-height: 1.6; }
+  .spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; }
+  .spark i { width: 9px; background: var(--brand); border-radius: 2px 2px 0 0; }
+  .pinbox { max-width: 400px; margin: 60px auto; }
+  .pinbox input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); margin: 10px 0; }
+</style>
+</head>
+<body data-no-footer>
+<header class="site-head"><div class="in">
+  <a class="brandmark" href="index.html"><span class="seal">数</span><span>CSCA Mathematics<small>Teacher view</small></span></a>
+  <span class="sp"></span><span style="display:flex;gap:8px"><button id="btn-reload" style="background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:6px;padding:5px 11px;font-size:12.5px;font-weight:700" hidden>↻ Refresh</button><button id="btn-out" style="background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:6px;padding:5px 11px;font-size:12.5px;font-weight:700" hidden>Lock</button></span>
+</div></header>
+<div class="stripe"></div>
+
+<div class="card pinbox" id="pin-card">
+  <h3>Teacher view</h3>
+  <p class="muted" style="margin:0;">Enter the PIN to see every student's results.</p>
+  <input type="password" id="pin" autocomplete="off" placeholder="PIN">
+  <button class="btn" id="pin-go" style="width:100%">Open</button>
+  <p class="muted" id="pin-err" style="font-size:13px; color:var(--bad); min-height:1em;"></p>
+</div>
+
+<div class="wrap wide" id="app" hidden>
+  <div class="tv-tools">
+    <select id="f-cls"><option value="">All classes</option></select>
+    <select id="f-kind"><option value="">Mocks and homework</option><option value="mock">Mocks only</option><option value="hw">Homework only</option></select>
+    <input type="search" id="f-q" placeholder="Search student…">
+    <span class="muted" id="count" style="font-size:13px;"></span>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-v="students" class="on">Students</button>
+    <button data-v="tests">Tests</button>
+    <button data-v="feed">Latest results</button>
+  </div>
+  <div id="view"></div>
+</div>
+
+<script src="js/csca-store.js"></script>
+<script src="js/catalog.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let ROWS = [], view = 'students', sel = null;
+const DATA = {};
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function math(el) { if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); else setTimeout(() => math(el), 300); }
+function fmtD(s) { if (!s) return ''; const d = new Date(s); return isNaN(d) ? s : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+function pct(r) { return r.total ? Math.round(r.correct / r.total * 100) : 0; }
+function heat(p) { const h = Math.round(120 * p); return 'hsl(' + h + ',62%,' + (p > .45 && p < .7 ? 40 : 42) + '%)'; }
+function pc(p) { return '<span class="pc" style="background:' + heat(p / 100) + '">' + p + '%</span>'; }
+function fmtSec(s) { if (s === null || s === undefined || s === '') return ''; s = +s; return Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0'); }
+
+/* ---------------- PIN + loading ---------------- */
+function pin() { try { return sessionStorage.getItem('csca:tpin') || ''; } catch (e) { return ''; } }
+function setPin(p) { try { if (p) sessionStorage.setItem('csca:tpin', p); else sessionStorage.removeItem('csca:tpin'); } catch (e) {} }
+async function load(p) {
+  const url = CscaStore.sheetsUrl();
+  if (!url) throw new Error('nourl');
+  const r = await fetch(url + '?action=list&pin=' + encodeURIComponent(p) + '&t=' + Date.now());
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'error');
+  return j.rows || [];
+}
+async function open(p) {
+  $('pin-err').textContent = ''; $('pin-go').disabled = true; $('pin-go').textContent = 'Loading…';
+  try {
+    ROWS = await load(p); setPin(p);
+    $('pin-card').hidden = true; $('app').hidden = false; $('btn-reload').hidden = false; $('btn-out').hidden = false;
+    fillClasses(); render();
+  } catch (e) {
+    $('pin-err').textContent = e.message === 'pin' ? 'Wrong PIN.' : e.message === 'nourl'
+      ? 'The Google Apps Script URL is not set in js/csca-store.js yet (see SETUP.md).' : 'Could not load results: ' + e.message;
+    setPin('');
+  }
+  $('pin-go').disabled = false; $('pin-go').textContent = 'Open';
+}
+$('pin-go').addEventListener('click', () => open($('pin').value.trim()));
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') open($('pin').value.trim()); });
+$('btn-reload').addEventListener('click', () => open(pin()));
+$('btn-out').addEventListener('click', () => { setPin(''); location.reload(); });
+if (pin()) open(pin());
+
+/* ---------------- filters ---------------- */
+function fillClasses() {
+  const cur = $('f-cls').value;
+  const cls = [...new Set(ROWS.map(r => String(r.cls).trim().toUpperCase()).filter(Boolean))].sort();
+  $('f-cls').innerHTML = '<option value="">All classes</option>' + cls.map(c => '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+}
+function filtered() {
+  const c = $('f-cls').value, k = $('f-kind').value, q = $('f-q').value.trim().toLowerCase();
+  return ROWS.filter(r => (!c || String(r.cls).trim().toUpperCase() === c) && (!k || r.kind === k) && (!q || String(r.student).toLowerCase().includes(q)));
+}
+['f-cls', 'f-kind'].forEach(id => $(id).addEventListener('change', () => { sel = null; render(); }));
+$('f-q').addEventListener('input', () => { sel = null; render(); });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; sel = null; [...$('tabs').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
+
+function render() {
+  const rows = filtered();
+  $('count').textContent = rows.length + ' result' + (rows.length === 1 ? '' : 's');
+  const v = $('view');
+  if (sel && sel.type === 'attempt') return renderAttempt(v);
+  if (sel && sel.type === 'student') return renderStudent(v, rows);
+  if (sel && sel.type === 'test') return renderTest(v, rows);
+  if (view === 'students') renderStudents(v, rows);
+  else if (view === 'tests') renderTests(v, rows);
+  else renderFeed(v, rows);
+}
+function studentKey(r) { return String(r.student).trim().toLowerCase() + '|' + String(r.cls).trim().toUpperCase(); }
+
+/* ---------------- students ---------------- */
+function renderStudents(v, rows) {
+  const g = new Map();
+  rows.forEach(r => { const k = studentKey(r); if (!g.has(k)) g.set(k, { name: r.student, cls: r.cls, rows: [] }); g.get(k).rows.push(r); });
+  const list = [...g.entries()].sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+  if (!list.length) { v.innerHTML = '<p class="muted">No results yet.</p>'; return; }
+  v.innerHTML = '<table class="tv"><tr><th>Student</th><th>Class</th><th>Mocks</th><th>Last mock</th><th>Best mock</th><th>Homework sets</th><th>Homework avg</th><th>Last activity</th></tr>' +
+    list.map(([k, s]) => {
+      const m = s.rows.filter(r => r.kind === 'mock'), h = s.rows.filter(r => r.kind === 'hw');
+      const sets = new Set(h.map(r => r.testId));
+      const havg = h.length ? Math.round(h.reduce((a, r) => a + pct(r), 0) / h.length) : null;
+      const last = s.rows.map(r => r.finished || r.received).sort().pop();
+      return '<tr class="click" data-k="' + esc(k) + '"><td><b>' + esc(s.name) + '</b></td><td>' + esc(s.cls) + '</td><td>' + m.length + '</td><td>' +
+        (m.length ? pc(+m[0].score) : '—') + '</td><td>' + (m.length ? Math.max(...m.map(r => +r.score)) : '—') + '</td><td>' + sets.size + ' / ' + PRACTICE.length +
+        '</td><td>' + (havg === null ? '—' : pc(havg)) + '</td><td>' + fmtD(last) + '</td></tr>';
+    }).join('') + '</table>';
+  v.querySelectorAll('tr[data-k]').forEach(tr => tr.addEventListener('click', () => { sel = { type: 'student', key: tr.dataset.k }; render(); }));
+}
+function renderStudent(v, rows) {
+  const rs = rows.filter(r => studentKey(r) === sel.key);
+  if (!rs.length) { sel = null; return render(); }
+  const mocks = rs.filter(r => r.kind === 'mock').slice().reverse();
+  const topics = {};
+  rs.forEach(r => ((r.details && r.details.items) || []).forEach(it => { const t = it.s || it.d || '—'; topics[t] = topics[t] || { c: 0, n: 0 }; topics[t].n++; if (it.ok) topics[t].c++; }));
+  const weak = Object.keys(topics).filter(t => topics[t].n >= 2 && topics[t].c < topics[t].n).sort((a, b) => topics[a].c / topics[a].n - topics[b].c / topics[b].n).slice(0, 12);
+  const done = new Set(rs.filter(r => r.kind === 'hw').map(r => r.testId));
+  v.innerHTML = '<button class="btn ghost small back" id="back">← Back</button>' +
+    '<h2 style="font-size:24px;">' + esc(rs[0].student) + ' <span class="muted" style="font-size:15px; font-weight:600;">' + esc(rs[0].cls) + '</span></h2>' +
+    '<div class="stats" style="margin-top:14px;"><div class="stat"><b>' + mocks.length + '</b><span>Mock attempts</span></div><div class="stat"><b>' +
+    (mocks.length ? mocks[mocks.length - 1].score : '—') + '</b><span>Last mock score</span></div><div class="stat"><b>' + done.size + '/' + PRACTICE.length + '</b><span>Practice sets done</span></div></div>' +
+    (mocks.length > 1 ? '<div class="card"><h3>Mock scores over time</h3><div class="spark">' + mocks.map(r => '<i title="' + esc(r.test + ': ' + r.score) + '" style="height:' + Math.max(3, +r.score / 100 * 34) + 'px"></i>').join('') + '</div></div>' : '') +
+    '<div class="card"><h3>Weakest topics <span class="muted" style="font-size:13px;font-weight:500;">across all attempts</span></h3>' +
+    (weak.length ? weak.map(t => '<div class="drow"><div class="dl"><span>' + esc(t) + '</span><b>' + topics[t].c + ' / ' + topics[t].n + '</b></div><div class="bar"><i style="width:' + Math.round(topics[t].c / topics[t].n * 100) + '%;background:' + heat(topics[t].c / topics[t].n) + '"></i></div></div>').join('') : '<p class="muted" style="margin:0">No weak topics yet.</p>') + '</div>' +
+    '<div class="card"><h3>Practice sets not done yet</h3><p style="margin:0;">' + (PRACTICE.filter(p => !done.has(p.testId)).map(p => esc(p.title)).join(' · ') || 'All done 🎉') + '</p></div>' +
+    '<h3 style="margin:18px 0 10px;">All attempts</h3>' + attemptsTable(rs, false);
+  $('back').addEventListener('click', () => { sel = null; render(); });
+  wireAttempts(v, { type: 'student', key: sel.key });
+}
+function attemptsTable(rs, withName) {
+  return '<table class="tv"><tr><th>Finished</th>' + (withName ? '<th>Student</th><th>Class</th>' : '') + '<th>Test</th><th>Score</th><th>Correct</th><th>Time</th><th>Mistakes</th></tr>' +
+    rs.map(r => '<tr class="click" data-id="' + esc(r.id) + '"><td style="white-space:nowrap">' + fmtD(r.finished || r.received) + '</td>' +
+      (withName ? '<td><b>' + esc(r.student) + '</b></td><td>' + esc(r.cls) + '</td>' : '') +
+      '<td><span class="tg ' + r.kind + '">' + (r.kind === 'mock' ? 'MOCK' : 'HW') + '</span> ' + esc(r.test) + '</td><td>' + (r.kind === 'mock' ? '<b>' + esc(r.score) + '</b>/100' : pc(pct(r))) +
+      '</td><td>' + esc(r.correct) + '/' + esc(r.total) + '</td><td>' + (r.minutes !== '' && r.minutes !== null ? esc(r.minutes) + ' min' : '') + '</td><td class="muted" style="font-size:12.5px">' + esc(r.summary) + '</td></tr>').join('') + '</table>';
+}
+function wireAttempts(v, back) {
+  v.querySelectorAll('tr[data-id]').forEach(tr => tr.addEventListener('click', () => { sel = { type: 'attempt', id: tr.dataset.id, back: back }; render(); window.scrollTo(0, 0); }));
+}
+
+/* ---------------- one attempt, question by question ---------------- */
+async function loadSrc(src) {
+  if (!src) return null;
+  if (DATA[src] !== undefined) return DATA[src];
+  try {
+    const txt = await (await fetch(src)).text();
+    DATA[src] = new Function(txt + '\n;return (typeof MOCK !== "undefined") ? MOCK : (typeof PRACTICE_SET !== "undefined" ? PRACTICE_SET : null);')();
+  } catch (e) { DATA[src] = null; }
+  return DATA[src];
+}
+async function renderAttempt(v) {
+  const r = ROWS.find(x => x.id === sel.id);
+  if (!r) { sel = sel.back || null; return render(); }
+  const d = r.details || {}, items = d.items || [];
+  v.innerHTML = '<button class="btn ghost small back" id="back">← Back</button>' +
+    '<h2 style="font-size:22px;">' + esc(r.test) + ' <span class="tg ' + r.kind + '">' + (r.kind === 'mock' ? 'MOCK' : 'HW') + '</span></h2>' +
+    '<p class="muted" style="margin:6px 0 14px;">' + esc(r.student) + ' · ' + esc(r.cls) + ' · ' + fmtD(r.finished || r.received) + (d.auto ? ' · time ran out' : '') + '</p>' +
+    '<div class="stats"><div class="stat"><b>' + (r.kind === 'mock' ? esc(r.score) + '/100' : pct(r) + '%') + '</b><span>Score</span></div><div class="stat"><b>' + esc(r.correct) + '/' + esc(r.total) +
+    '</b><span>Correct</span></div><div class="stat"><b>' + (r.minutes !== '' && r.minutes !== null ? esc(r.minutes) + ' min' : '—') + '</b><span>Time used</span></div></div>' +
+    (d.domains && d.domains.length && r.kind === 'mock' ? '<div class="card"><h3>By syllabus module</h3>' + d.domains.map(x => '<div class="drow"><div class="dl"><span>' + esc(x.name) + '</span><b>' + x.c + ' / ' + x.n + '</b></div><div class="bar"><i style="width:' + Math.round(x.c / x.n * 100) + '%;background:' + heat(x.c / x.n) + '"></i></div></div>').join('') + '</div>' : '') +
+    '<div class="filters" id="qf"><button data-f="wrong" class="on">Wrong and blank</button><button data-f="all">All questions</button></div>' +
+    '<p class="muted" style="font-size:13px;">Click a row to see the full question.</p><div id="qtable"></div>';
+  $('back').addEventListener('click', () => { sel = sel.back || null; render(); });
+  const qs = await loadSrc(d.src);
+  let f = 'wrong';
+  function draw() {
+    const show = items.filter(it => f === 'all' || !it.ok);
+    $('qtable').innerHTML = show.length ? '<table class="tv"><tr><th>#</th><th>Topic</th><th>Answer</th><th>Correct</th><th></th>' + (r.kind === 'mock' ? '<th>Time</th>' : '') + '</tr>' +
+      show.map(it => '<tr class="qrow click" data-n="' + it.n + '"><td><b>' + it.n + '</b>' + (it.f ? ' ⚑' : '') + '</td><td>' + esc(it.s || it.d) + '</td><td>' + (it.y || '<span class="muted">blank</span>') + '</td><td>' + esc(it.k) +
+        '</td><td class="' + (it.ok ? 'ok' : 'no') + '">' + (it.ok ? '✓' : '✕') + '</td>' + (r.kind === 'mock' ? '<td>' + fmtSec(it.t) + '</td>' : '') + '</tr>').join('') + '</table>' : '<p class="muted">No mistakes.</p>';
+    $('qtable').querySelectorAll('tr.qrow').forEach(tr => tr.addEventListener('click', () => {
+      const nx = tr.nextElementSibling;
+      if (nx && nx.classList.contains('qfull')) { nx.remove(); return; }
+      const q = qs && qs[+tr.dataset.n - 1];
+      const full = document.createElement('tr'); full.className = 'qfull';
+      full.innerHTML = '<td colspan="6">' + (q ? q.q + '<div style="margin-top:8px">' + q.o.map((o, k) => '<div><b>' + 'ABCD'[k] + '.</b> ' + o + '</div>').join('') + '</div><div class="expl"><b>Solution.</b> ' + q.e + '</div>' : '<span class="muted">Question text is not available.</span>') + '</td>';
+      tr.after(full); math(full);
+    }));
+  }
+  $('qf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f = b.dataset.f; [...$('qf').children].forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  draw();
+}
+
+/* ---------------- tests ---------------- */
+function renderTests(v, rows) {
+  const g = new Map();
+  rows.forEach(r => { if (!g.has(r.testId)) g.set(r.testId, { test: r.test, kind: r.kind, rows: [] }); g.get(r.testId).rows.push(r); });
+  const order = [...MOCKS.map(m => m.id), ...PRACTICE.map(p => p.testId)];
+  const list = [...g.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+  if (!list.length) { v.innerHTML = '<p class="muted">No results yet.</p>'; return; }
+  v.innerHTML = '<table class="tv"><tr><th>Test</th><th>Attempts</th><th>Students</th><th>Average</th><th>Best</th><th>Weakest question</th></tr>' +
+    list.map(([id, t]) => {
+      const avg = Math.round(t.rows.reduce((a, r) => a + pct(r), 0) / t.rows.length);
+      const best = Math.max(...t.rows.map(pct));
+      const per = perQuestion(t.rows), worst = per.filter(x => x.n).sort((a, b) => a.c / a.n - b.c / b.n)[0];
+      return '<tr class="click" data-t="' + esc(id) + '"><td><span class="tg ' + t.kind + '">' + (t.kind === 'mock' ? 'MOCK' : 'HW') + '</span> <b>' + esc(t.test) + '</b></td><td>' + t.rows.length +
+        '</td><td>' + new Set(t.rows.map(studentKey)).size + '</td><td>' + pc(avg) + '</td><td>' + best + '%</td><td>' + (worst ? 'Q' + worst.num + ' · ' + Math.round(worst.c / worst.n * 100) + '% correct' : '') + '</td></tr>';
+    }).join('') + '</table>';
+  v.querySelectorAll('tr[data-t]').forEach(tr => tr.addEventListener('click', () => { sel = { type: 'test', id: tr.dataset.t }; render(); }));
+}
+function perQuestion(rs) {
+  const per = [];
+  rs.forEach(r => ((r.details && r.details.items) || []).forEach(it => { const i = it.n - 1; per[i] = per[i] || { n: 0, c: 0, s: it.s, k: it.k, wrong: {} }; per[i].n++; if (it.ok) per[i].c++; else if (it.y) per[i].wrong[it.y] = (per[i].wrong[it.y] || 0) + 1; }));
+  const out = [];
+  for (let i = 0; i < per.length; i++) { const p = per[i] || { n: 0, c: 0, wrong: {} }; p.num = i + 1; out.push(p); }
+  return out;
+}
+async function renderTest(v, rows) {
+  const rs = rows.filter(r => r.testId === sel.id);
+  if (!rs.length) { sel = null; return render(); }
+  const per = perQuestion(rs);
+  const latest = new Map(); rs.forEach(r => { const k = studentKey(r); if (!latest.has(k)) latest.set(k, r); });
+  v.innerHTML = '<button class="btn ghost small back" id="back">← Back</button><h2 style="font-size:22px;">' + esc(rs[0].test) + '</h2>' +
+    '<p class="muted" style="margin:6px 0 14px;">' + rs.length + ' attempts by ' + latest.size + ' students. Average ' + Math.round(rs.reduce((a, r) => a + pct(r), 0) / rs.length) + '%.</p>' +
+    '<div class="card"><h3>Each question: % of attempts correct</h3><div class="heat">' +
+    per.map(p => '<div style="background:' + (p.n ? heat(p.c / p.n) : '#999') + '" title="' + esc('Q' + p.num + ' · ' + (p.s || '') + (Object.keys(p.wrong || {}).length ? ' · most common wrong answer: ' + Object.entries(p.wrong).sort((a, b) => b[1] - a[1])[0][0] : '')) + '">' + p.num + '<small>' + (p.n ? Math.round(p.c / p.n * 100) : '—') + '</small></div>').join('') +
+    '</div><p class="muted" style="font-size:12.5px; margin:10px 0 0;">Hover a square for the topic and the most common wrong answer.</p></div>' +
+    '<h3 style="margin:18px 0 10px;">Latest attempt of each student</h3>' + attemptsTable([...latest.values()], true);
+  $('back').addEventListener('click', () => { sel = null; render(); });
+  wireAttempts(v, { type: 'test', id: sel.id });
+}
+
+/* ---------------- feed ---------------- */
+function renderFeed(v, rows) {
+  v.innerHTML = rows.length ? attemptsTable(rows.slice(0, 200), true) : '<p class="muted">No results yet.</p>';
+  wireAttempts(v, null);
+}
+</script>
+</body>
+</html>
