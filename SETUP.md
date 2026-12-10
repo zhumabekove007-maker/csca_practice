@@ -36,6 +36,7 @@ Commit the change to the GitHub repo. That's it.
 - Progress is stored in each student's browser under their name. A student who changes devices can use **Backup / Restore** in the top bar.
 
 ## Adding content
-- **A new practice set:** create `data/practice-<id>-data.js` defining `PRACTICE_SET = [...]` (copy an existing file for the format), then add one line to `PRACTICE` in `js/catalog.js`.
-- **A new mock:** create `data/mock6-data.js` defining `MOCK = [...]` with 48 questions, then add one line to `MOCKS` in `js/catalog.js`.
+- **A new practice set for an existing topic:** create `data/practice-<id>-<n>-data.js` defining `PRACTICE_SET = [...]` (copy an existing file for the format) and raise `SETS_PER_TOPIC` in `js/catalog.js`. Every topic needs a file for every set number.
+- **A new topic:** create its set files and add one line to `TOPICS` in `js/catalog.js`.
+- **A new mock:** create `data/mock8-data.js` defining `MOCK = [...]` with 48 questions, then add one line to `MOCKS` in `js/catalog.js`.
 - Question format: `{ d:'si'|'fn'|'ga'|'ps', t:'Topic', q:'stem', o:['A','B','C','D'], a:'B', e:'solution' }`. Use `\( … \)` for maths (KaTeX). Practice questions also take `lv: 1|2|3`.

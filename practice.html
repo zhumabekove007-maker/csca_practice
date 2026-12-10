@@ -21,6 +21,7 @@
   <span class="kicker" id="kicker">Practice set · 20 questions</span>
   <h1 style="font-size:30px;" id="set-title">Practice set</h1>
   <p class="lead" id="set-blurb"></p>
+  <p class="muted" id="set-nav" style="margin-top:-6px;"></p>
 
   <div class="card" id="intro-card" style="margin-top:18px;">
     <h3>How it works</h3>
@@ -75,6 +76,9 @@
 (function () {
   const id = new URLSearchParams(location.search).get('set') || PRACTICE[0].id;
   const P = PRACTICE.find(p => p.id === id) || PRACTICE[0];
+  const sib = PRACTICE.filter(p => p.topic === P.topic);
+  if (sib.length > 1) document.getElementById('set-nav').innerHTML = 'Sets in this topic: ' + sib.map(p =>
+    p.id === P.id ? '<b>Set ' + p.set + '</b>' : '<a href="practice.html?set=' + p.id + '">Set ' + p.set + '</a>').join(' · ');
   loadScript(P.file).then(() => startPractice(P, PRACTICE_SET)).catch(e => {
     document.querySelector('.wrap').innerHTML = '<h2>Could not load this set.</h2><p class="muted">' + e.message + '</p><p><a href="index.html">← Back</a></p>';
   });

@@ -17,7 +17,7 @@
   <section class="hero">
     <span class="kicker">China Scholastic Competency Assessment</span>
     <h1>CSCA Mathematics preparation</h1>
-    <p class="lead">Full mock papers in exam conditions and a practice set for every topic we cover. Your progress is saved under your name, and every result goes to your teacher.</p>
+    <p class="lead">Full mock papers in exam conditions and three practice sets for every topic we cover. Your progress is saved under your name, and every result goes to your teacher.</p>
     <div class="facts"><span>48 questions</span><span>60 minutes</span><span>100 points</span><span>Single-answer multiple choice</span><span>No calculator</span></div>
   </section>
 
@@ -42,7 +42,7 @@
     const sets = PRACTICE.filter(p => p.d === d);
     if (!sets.length) return '';
     return '<div class="group" style="--c:' + DCOL[d] + '"><h2 class="group-h">Practice · ' + DOMAINS[d] + '</h2><div class="tiles">' +
-      sets.map(p => '<a class="tile" href="practice.html?set=' + p.id + '"><b>' + p.title + '</b><span class="sub">' + p.blurb + '</span><span class="st" data-status="' + p.testId + '"></span></a>').join('') +
+      sets.map(p => '<a class="tile" href="practice.html?set=' + p.id + '"><span class="tag">SET ' + p.set + '</span><b>' + p.topicTitle + '</b><span class="sub">' + (p.set === 1 ? p.blurb : '20 more questions on the same topic, L1 to L3') + '</span><span class="st" data-status="' + p.testId + '"></span></a>').join('') +
       '</div></div>';
   }).join('');
 
