@@ -88,6 +88,7 @@ table.struct th { font-size: 11.5px; letter-spacing: 1px; text-transform: upperc
 .tile .sub { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
 .tile .st { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .tile .st.go { color: var(--gold); } .tile .st.done { color: var(--good); }
+.tile .tag + b { padding-right: 48px; }
 .tile .tag { position: absolute; right: 10px; top: 10px; font-size: 10px; font-weight: 800; letter-spacing: .6px; color: var(--c, var(--brand)); background: color-mix(in srgb, var(--c, var(--brand)) 12%, transparent); border-radius: 4px; padding: 2px 6px; }
 .disclaimer { font-size: 12px; color: var(--muted); margin-top: 34px; line-height: 1.55; text-align: center; }
 
