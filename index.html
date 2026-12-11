@@ -38,11 +38,15 @@
   document.getElementById('mock-tiles').innerHTML = MOCKS.map(m =>
     '<a class="tile" href="mock.html?n=' + m.n + '"><b>' + m.title + '</b><span class="sub">Full paper · 48 questions · 60 min</span><span class="st" data-status="' + m.id + '"></span></a>').join('');
 
-  document.getElementById('practice-groups').innerHTML = DOMAIN_ORDER.map(d => {
-    const sets = PRACTICE.filter(p => p.d === d);
+  /* One group per topic, in syllabus-module order, with that topic's sets side by side. */
+  const topicsInOrder = DOMAIN_ORDER.flatMap(d => TOPICS.filter(t => t.d === d));
+  document.getElementById('practice-groups').innerHTML = topicsInOrder.map(t => {
+    const sets = PRACTICE.filter(p => p.topic === t.id);
     if (!sets.length) return '';
-    return '<div class="group" style="--c:' + DCOL[d] + '"><h2 class="group-h">Practice · ' + DOMAINS[d] + '</h2><div class="tiles">' +
-      sets.map(p => '<a class="tile" href="practice.html?set=' + p.id + '"><span class="tag">SET ' + p.set + '</span><b>' + p.topicTitle + '</b><span class="sub">' + (p.set === 1 ? p.blurb : '20 more questions on the same topic, L1 to L3') + '</span><span class="st" data-status="' + p.testId + '"></span></a>').join('') +
+    return '<div class="group" style="--c:' + DCOL[t.d] + '"><h2 class="group-h">' + t.title +
+      (DOMAINS[t.d] === t.title ? '' : '<span style="font-weight:600; letter-spacing:.6px; opacity:.75;">· ' + DOMAINS[t.d] + '</span>') + '</h2>' +
+      '<p class="muted" style="margin:-6px 0 12px; font-size:13.5px;">' + t.blurb + '</p><div class="tiles">' +
+      sets.map(p => '<a class="tile" href="practice.html?set=' + p.id + '"><b>Set ' + p.set + '</b><span class="sub">20 questions · L1 to L3</span><span class="st" data-status="' + p.testId + '"></span></a>').join('') +
       '</div></div>';
   }).join('');
 
