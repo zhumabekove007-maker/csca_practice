@@ -20,7 +20,15 @@ const MOCKS = [
   { id: 'mock4', n: 4, title: 'Mock Test 4', file: 'data/mock4-data.js' },
   { id: 'mock5', n: 5, title: 'Mock Test 5', file: 'data/mock5-data.js' },
   { id: 'mock6', n: 6, title: 'Mock Test 6', file: 'data/mock6-data.js' },
-  { id: 'mock7', n: 7, title: 'Mock Test 7', file: 'data/mock7-data.js' }
+  { id: 'mock7', n: 7, title: 'Mock Test 7', file: 'data/mock7-data.js' },
+  { id: 'mock8', n: 8, title: 'Mock Test 8', file: 'data/mock8-data.js' },
+  { id: 'mock9', n: 9, title: 'Mock Test 9', file: 'data/mock9-data.js' },
+  { id: 'mock10', n: 10, title: 'Mock Test 10', file: 'data/mock10-data.js' },
+  { id: 'mock11', n: 11, title: 'Mock Test 11', file: 'data/mock11-data.js' },
+  { id: 'mock12', n: 12, title: 'Mock Test 12', file: 'data/mock12-data.js' },
+  { id: 'mock13', n: 13, title: 'Mock Test 13', file: 'data/mock13-data.js' },
+  { id: 'mock14', n: 14, title: 'Mock Test 14', file: 'data/mock14-data.js' },
+  { id: 'mock15', n: 15, title: 'Mock Test 15', file: 'data/mock15-data.js' }
 ];
 
 const SETS_PER_TOPIC = 3;
