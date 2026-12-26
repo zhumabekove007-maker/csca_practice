@@ -192,6 +192,7 @@ async function loadSrc(src) {
   try {
     const txt = await (await fetch(src)).text();
     DATA[src] = new Function(txt + '\n;return (typeof MOCK !== "undefined") ? MOCK : (typeof PRACTICE_SET !== "undefined" ? PRACTICE_SET : null);')();
+    if (DATA[src]) DATA[src] = DATA[src].map(CscaStore.safeQuestion);
   } catch (e) { DATA[src] = null; }
   return DATA[src];
 }
