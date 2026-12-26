@@ -8,7 +8,7 @@ function startPractice(META, QUESTIONS) {
   const $ = id => document.getElementById(id);
   const LETTERS = ['A', 'B', 'C', 'D'];
   const ID = META.testId;
-  const Q = QUESTIONS.map(q => Object.assign({}, q, { a: typeof q.a === 'string' ? 'ABCD'.indexOf(q.a) : q.a }));
+  const Q = QUESTIONS.map(q => Object.assign(CscaStore.safeQuestion(q), { a: typeof q.a === 'string' ? 'ABCD'.indexOf(q.a) : q.a }));
   const N = Q.length;
 
   document.title = 'CSCA Mathematics · ' + META.title + ' practice';

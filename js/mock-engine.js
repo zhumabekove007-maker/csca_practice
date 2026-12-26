@@ -11,7 +11,7 @@ function startMock(META, QUESTIONS) {
   const TEST_ID = META.id;
   const NQ = QUESTIONS.length;
   const MINUTES = META.minutes || 60;
-  const Q = QUESTIONS.map(q => Object.assign({}, q, { a: typeof q.a === 'string' ? 'ABCD'.indexOf(q.a) : q.a }));
+  const Q = QUESTIONS.map(q => Object.assign(CscaStore.safeQuestion(q), { a: typeof q.a === 'string' ? 'ABCD'.indexOf(q.a) : q.a }));
 
   document.title = 'CSCA Mathematics · ' + META.title;
   document.querySelectorAll('.nq').forEach(e => { e.textContent = NQ; });

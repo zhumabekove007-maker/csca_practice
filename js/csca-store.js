@@ -359,6 +359,16 @@ var SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxCgJFSPLa5gqe7MCBZZKL
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountFooter); else mountFooter();
 
+  /* ---------- question text → safe HTML ----------
+     Questions are inserted as HTML, so a formula such as \(a<b\) would be read as the start of a <b…> tag
+     and the rest of the text would disappear. Escape < and > inside \( … \) and \[ … \]; KaTeX still gets the plain signs. */
+  function safeMath(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g, function (m) {
+      return m.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    });
+  }
+  function safeQuestion(q) { return Object.assign({}, q, { q: safeMath(q.q), o: q.o.map(safeMath), e: safeMath(q.e) }); }
+
   /* ---------- API ---------- */
   var CscaStore = {
     requireLogin: requireLogin,
@@ -378,6 +388,7 @@ var SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxCgJFSPLa5gqe7MCBZZKL
     retrySend: trySend,
     attemptId: function (testId, attId) { return testId + ':' + (user ? user.key : 'anon') + ':' + attId; },
     plain: plain,
+    safeQuestion: safeQuestion,
     summarize: summarize,
     domains: domains,
     sheetsUrl: function () { return SHEETS_URL; },
