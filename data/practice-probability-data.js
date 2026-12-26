@@ -32,7 +32,7 @@ const PRACTICE_SET = [
    e:String.raw`\(A_5^3=5\cdot4\cdot3=60\). (A) allows repeats; (B) ignores order.` },
  { t:'Binomial theorem', lv:2, q:String.raw`The coefficient of \(x^2\) in the expansion of \((1+2x)^5\) is`,
    o:['10', '20', '40', '80'], a:'C',
-   e:String.raw`\(T_{3}=C_5^2(2x)^2=10\cdot4x^2=40x^2\). Trap (A): forgetting to square the 2.` },
+   e:String.raw`\(T_{3}=C_5^2(2x)^2=10\cdot4x^2=40x^2\). Trap (B): forgetting to square the 2; (A): leaving out the 2 completely.` },
  { t:'Conditional probability', lv:2, q:String.raw`\(P(A)=0.5\), \(P(B)=0.4\) and \(P(AB)=0.2\). Then \(P(A\mid B)=\)`,
    o:['0.4', '0.2', '0.8', '0.5'], a:'D',
    e:String.raw`\(P(A\mid B)=\frac{P(AB)}{P(B)}=\frac{0.2}{0.4}=0.5\). Trap (A): that is \(P(B\mid A)\).` },

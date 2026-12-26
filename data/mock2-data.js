@@ -62,7 +62,7 @@ const MOCK = [
    e:String.raw`Divide top and bottom by \(\cos^2\alpha\): \(\frac{\tan\alpha}{\tan^2\alpha-1}=\frac{1/2}{1/4-1}=\frac{1/2}{-3/4}=-\frac23\).` },
  { d:'si', t:'Linear inequalities', q:String.raw`The solution set of the inequality \(\dfrac x2-\dfrac{x-1}3\le1\) is`,
    o:[String.raw`\(\mathbb{R}\)`, String.raw`\(\{x\mid x\ge-4\}\)`, String.raw`\(\{x\mid x\le-4\}\)`, String.raw`\(\{x\mid x\le4\}\)`], a:'D',
-   e:String.raw`Multiply by 6: \(3x-2(x-1)\le6\Rightarrow x+2\le6\Rightarrow x\le4\). Trap (C): writing \(-2(x-1)=-2x-2\).` },
+   e:String.raw`Multiply by 6: \(3x-2(x-1)\le6\Rightarrow x+2\le6\Rightarrow x\le4\). Check \(x=0\): \(\frac13\le1\) is true, so 0 must be in the set, which rules out (C).` },
  { d:'ga', t:'Circles', q:String.raw`What are the coordinates of the center of the circle \((x-2)^2+(y+3)^2=9\)?`,
    o:[String.raw`\((-2,3)\)`, String.raw`\((2,-3)\)`, String.raw`\((-3,2)\)`, String.raw`\((3,-2)\)`], a:'B',
    e:String.raw`\((x-a)^2+(y-b)^2=r^2\) has center \((a,b)\). Here \(a=2\) and \(y+3=y-(-3)\), so \(b=-3\).` },
